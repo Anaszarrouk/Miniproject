@@ -1,0 +1,46 @@
+[
+  {
+    "users": 1000,
+    "peak_rps": 1.7,
+    "naive_usd_month": 948,
+    "optim_usd_month": 35,
+    "naive_kgco2e_month": 104.9,
+    "optim_kgco2e_month": 1.1,
+    "cost_saving_pct": 96,
+    "co2_saving_pct": 99,
+    "optim_usd_per_user": 0.035
+  },
+  {
+    "users": 10000,
+    "peak_rps": 17.4,
+    "naive_usd_month": 1072,
+    "optim_usd_month": 81,
+    "naive_kgco2e_month": 104.9,
+    "optim_kgco2e_month": 1.1,
+    "cost_saving_pct": 92,
+    "co2_saving_pct": 99,
+    "optim_usd_per_user": 0.0081
+  },
+  {
+    "users": 100000,
+    "peak_rps": 173.6,
+    "naive_usd_month": 2319,
+    "optim_usd_month": 537,
+    "naive_kgco2e_month": 105.3,
+    "optim_kgco2e_month": 2.0,
+    "cost_saving_pct": 77,
+    "co2_saving_pct": 98,
+    "optim_usd_per_user": 0.0054
+  },
+  {
+    "users": 1000000,
+    "peak_rps": 1736.1,
+    "naive_usd_month": 15634,
+    "optim_usd_month": 5112,
+    "naive_kgco2e_month": 191.0,
+    "optim_kgco2e_month": 10.8,
+    "cost_saving_pct": 67,
+    "co2_saving_pct": 94,
+    "optim_usd_per_user": 0.0051
+  }
+]

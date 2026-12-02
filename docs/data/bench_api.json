@@ -1,0 +1,10 @@
+{
+  "requests_each": 600,
+  "command_p50_ms": 3.55,
+  "command_p95_ms": 5.73,
+  "query_p50_ms": 3.74,
+  "query_p95_ms": 5.57,
+  "events_drained": 600,
+  "drain_total_ms": 5.4,
+  "drain_events_per_s": 111598
+}

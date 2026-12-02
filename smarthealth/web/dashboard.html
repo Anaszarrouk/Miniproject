@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartHealth 2026 — Console de démonstration</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14243b;--mut:#5b6b82;--brand:#0b6e99;--ok:#1b8a5a;--bad:#c0392b;--warn:#c27c0e;--line:#dbe3ee;--code:#0f1b2d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(90deg,#0b3b5a,#0b6e99);color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:20px}header small{opacity:.85}
+main{padding:18px 28px;display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--brand)}
+button{background:var(--brand);color:#fff;border:0;border-radius:7px;padding:7px 11px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}
+button.alt{background:#fff;color:var(--brand);border:1px solid var(--brand)}button.red{background:var(--bad)}
+.step{border-left:4px solid var(--ok);background:#f8fbff;margin:7px 0;padding:6px 10px;border-radius:0 6px 6px 0}
+.step.deny{border-color:var(--bad);background:#fff6f5}.step.warn{border-color:var(--warn);background:#fffaf0}
+.step b{display:block}.step span{color:var(--mut);font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--code);color:#d6e4f5;padding:9px;border-radius:7px;overflow:auto;max-height:190px;font-size:12px;margin:5px 0 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}th{color:var(--mut)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;background:#e8f1f8;color:var(--brand)}
+.pill.ok{background:#e4f5ec;color:var(--ok)}.pill.bad{background:#fbe9e7;color:var(--bad)}.pill.warn{background:#fff1d6;color:var(--warn)}
+.kpis{display:flex;gap:10px;margin-bottom:8px}.kpi{flex:1;background:#f0f6fb;border-radius:8px;padding:8px 10px}.kpi b{font-size:20px;display:block;color:var(--brand)}
+.col{min-width:0;display:flex;flex-direction:column;gap:18px}
+</style></head><body>
+<header><div><h1>SmartHealth 2026 — Console de démonstration</h1><small>Monolithe modulaire · Hexagonal · EDA · CQRS · MCP/RAG · Zero-Trust · OpenTelemetry</small></div><div><span class="pill ok" id="hs">API</span></div></header>
+<main>
+<div class="col">
+ <div class="card"><h2>Scénarios (chaque appel passe par l'API réelle, jeton signé + politique Zero-Trust)</h2>
+  <button onclick="runAll()" id="runall">▶ Exécuter le scénario complet</button>
+  <button class="alt" onclick="s_book()">1 · Planifier</button><button class="alt" onclick="s_drain()">2 · Drainer le bus</button>
+  <button class="alt" onclick="s_validate()">3 · Valider</button><button class="alt" onclick="s_outage()">4 · Panne notif.</button>
+  <button class="alt" onclick="s_iot()">5 · IoT critique</button><button class="alt" onclick="s_ai()">6 · Assistant IA</button>
+  <button class="red" onclick="s_deny()">7 · Accès interdit</button>
+  <div id="steps"></div></div>
+</div>
+<div class="col">
+ <div class="card"><h2>Bus d'événements (EDA)</h2><div class="kpis"><div class="kpi"><b id="k_pend">0</b>en attente</div><div class="kpi"><b id="k_log">0</b>publiés</div><div class="kpi"><b id="k_dlq">0</b>DLQ</div><div class="kpi"><b id="k_sms">0</b>notifs envoyées</div></div><div id="evlog"></div></div>
+ <div class="card"><h2>Modèle de lecture CQRS — historique dénormalisé (pat-1)</h2><div id="hist"></div></div>
+ <div class="card"><h2>Journal d'audit Zero-Trust</h2><div id="audit"></div></div>
+ <div class="card"><h2>Observabilité — traces OpenTelemetry &amp; métriques</h2><div id="traces"></div><pre id="metrics"></pre></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let cid=null,toks={};
+const tok=async(sub,role,o={})=>{const k=sub+role+JSON.stringify(o);if(!toks[k]){const q=new URLSearchParams({sub,role,...o});toks[k]=(await (await fetch('/demo/token?'+q)).json()).token}return toks[k]};
+async function call(m,u,sub,role,body,o){const h={'Content-Type':'application/json'};if(sub)h.Authorization='Bearer '+await tok(sub,role,o);const r=await fetch(u,{method:m,headers:h,body:body?JSON.stringify(body):undefined});let j;try{j=await r.json()}catch{j=null}return{s:r.status,j}}
+function step(title,sub,res,cls){const d=document.createElement('div');d.className='step '+(cls||(res.s<300?'':'deny'));d.innerHTML=`<b>${title} <span class="pill ${res.s<300?'ok':'bad'}">HTTP ${res.s}</span></b><span>${sub}</span><pre>${JSON.stringify(res.j,null,1).slice(0,700)}</pre>`;$('steps').prepend(d);refresh()}
+const start=()=>new Date(Date.now()+(2+Math.random()*40)*864e5).toISOString();
+async function s_book(){const r=await call('POST','/consultations','pat-1','patient',{patient_id:'pat-1',practitioner_id:'doc-1',start:start(),duration_min:30,reason:'palpitations au repos'});cid=r.j&&r.j.id||cid;step('1 · Commande : planifier une consultation','Patient pat-1 → write model (SQLite normalisé) + événement ConsultationRequested publié',r)}
+async function s_drain(){const h0=await call('GET','/patients/pat-1/history','pat-1','patient');const r=await call('POST','/events/drain');step('2 · Cohérence à terme : drainage du bus',`Avant drainage le modèle de lecture contenait ${h0.j.length} ligne(s) ; le projecteur le met à jour maintenant`,r)}
+async function s_validate(){const r=await call('POST',`/consultations/${cid}/validate`,'doc-1','practitioner');step('3 · Validation par le praticien (MFA + appareil conforme)','ConsultationValidated → consommateurs : projecteur CQRS + notifications SMS/email (asynchrones)',r)}
+async function s_outage(){await call('POST','/demo/notifier?down=true');const b=await call('POST','/consultations','pat-1','patient',{patient_id:'pat-1',practitioner_id:'doc-2',start:start(),duration_min:20,reason:'renouvellement ordonnance'});const v=await call('POST',`/consultations/${b.j.id}/validate`,'doc-2','practitioner');const d=await call('POST','/events/drain');await call('POST','/demo/notifier?down=false');step('4 · Résilience : service de notification EN PANNE',`La validation réussit (HTTP ${v.s}) malgré la panne ; l'événement échoue 3× puis part en Dead Letter Queue`,d,'warn')}
+async function s_iot(){const r=await call('POST','/iot/readings','dev-9','iot_device',{device_id:'dev-9',patient_id:'pat-2',metric:'glucose_mgdl',value:340});await call('POST','/events/drain');step('5 · IoT temps réel : glycémie 340 mg/dl','Seuil dépassé → VitalAlertRaised → alerte SMS au praticien + vue des alertes',r,'warn')}
+async function s_ai(){const r=await call('POST','/assistant/ask','doc-1','practitioner',{patient_id:'pat-1',question:'douleur thoracique avec essoufflement et sueurs'});step('6 · Assistant IA : agent → MCP (faits) + RAG (protocoles)','Jeton de l\'agent scopé (moindre privilège), sources citées, validation humaine obligatoire',r)}
+async function s_deny(){const a=await call('GET','/patients/pat-2/history','pat-1','patient');const b=await call('POST','/consultations/X/validate','doc-1','practitioner',null,{device_trusted:'false'});step('7 · Zero-Trust : patient lit le dossier d\'un AUTRE patient',`Refusé par la politique ABAC : ${a.j.detail}`,a);step('7b · Praticien sur appareil NON conforme',`Refusé : ${b.j.detail}`,b)}
+async function runAll(){$('runall').disabled=true;$('steps').innerHTML='';await s_book();await s_drain();await s_validate();await s_outage();await s_iot();await s_ai();await s_deny();$('runall').disabled=false}
+async function refresh(){
+ const ev=(await call('GET','/events')).j,sent=(await call('GET','/sent-notifications')).j;$('k_pend').textContent=ev.pending;$('k_log').textContent=ev.log.length;$('k_dlq').textContent=ev.dead_letters.length;$('k_sms').textContent=sent.length;
+ $('evlog').innerHTML='<table><tr><th>Événement</th><th>Consultation / patient</th></tr>'+ev.log.slice(-5).reverse().map(e=>`<tr><td>${e.type}</td><td>${e.payload.consultation_id||e.payload.metric+'='+e.payload.value} · ${e.payload.patient_id}</td></tr>`).join('')+'</table>'+(ev.dead_letters.length?`<p><span class="pill bad">DLQ</span> ${ev.dead_letters[0].consumer} — ${ev.dead_letters[0].error}</p>`:'');
+ const h=(await call('GET','/patients/pat-1/history','pat-1','patient')).j;$('hist').innerHTML=h.length?'<table><tr><th>ID</th><th>Patient</th><th>Praticien</th><th>Motif</th><th>Statut</th></tr>'+h.slice(0,6).map(x=>`<tr><td>${x.consultation_id}</td><td>${x.patient_name}</td><td>${x.practitioner_name}</td><td>${x.reason}</td><td><span class="pill ${x.status=='VALIDATED'?'ok':''}">${x.status}</span></td></tr>`).join('')+'</table>':'<span class="pill warn">vide — en attente de projection</span>';
+ const a=(await call('GET','/audit','adm-1','admin')).j;$('audit').innerHTML='<table><tr><th>Sujet</th><th>Rôle</th><th>Action</th><th>Décision</th><th>Motif</th></tr>'+a.slice(-7).reverse().map(x=>`<tr><td>${x.sub}</td><td>${x.role}</td><td>${x.action}</td><td><span class="pill ${x.allow?'ok':'bad'}">${x.allow?'ALLOW':'DENY'}</span></td><td>${x.allow?'':x.reason}</td></tr>`).join('')+'</table>';
+ const t=(await call('GET','/traces')).j;$('traces').innerHTML='<table><tr><th>Span</th><th>Trace</th><th>ms</th></tr>'+t.slice(-5).reverse().map(x=>`<tr><td>${x.name}</td><td>${x.trace_id}</td><td>${x.ms}</td></tr>`).join('')+'</table>';
+ $('metrics').textContent=(await (await fetch('/metrics')).text()).split('\n').filter(l=>/^(consultations|policy|auth|iot|mcp|http_requests)/.test(l)).slice(0,10).join('\n');
+}
+fetch('/health').then(r=>r.json()).then(j=>{$('hs').textContent='API '+j.status});refresh();
+</script></body></html>

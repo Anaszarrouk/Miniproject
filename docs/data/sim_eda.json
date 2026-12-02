@@ -1,0 +1,17 @@
+{
+  "requests": 100000,
+  "p_downstream_down": 0.02,
+  "sync": {
+    "success_rate": 0.98034,
+    "p50_ms": 123.5,
+    "p95_ms": 166.9,
+    "p99_ms": 2042.6
+  },
+  "async": {
+    "success_rate": 1.0,
+    "p50_ms": 44.5,
+    "p95_ms": 60.3,
+    "p99_ms": 61.7,
+    "notifications_delayed_then_delivered": 1966
+  }
+}

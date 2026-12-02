@@ -1,0 +1,20 @@
+services:
+  smarthealth:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "8000:8000"
+    environment:
+      # DEMO UNIQUEMENT : en production, secret fourni par un gestionnaire de secrets / IdP OIDC
+      SMARTHEALTH_JWT_SECRET: ${SMARTHEALTH_JWT_SECRET:-dev-only-secret-change-me}
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  tests:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]

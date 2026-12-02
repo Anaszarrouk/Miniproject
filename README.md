@@ -22,7 +22,19 @@ Projet du module **Architectures Modernes : des fondations aux tendances** : con
 
 ![Architecture globale](docs/images/diag_architecture_globale.png)
 
-## Lancer
+## Lancer avec Docker (recommandé)
+
+```bash
+docker compose up --build          # console + API : http://localhost:8000
+docker compose --profile test run --rm tests   # 30 tests dans un conteneur
+```
+
+Sans compose : `docker build -t smarthealth . && docker run -p 8000:8000 smarthealth`.
+Le conteneur tourne en utilisateur non-root, système de fichiers en lecture seule, sans capabilities Linux, avec healthcheck.
+Derrière un proxy TLS d'entreprise : `docker build --secret id=cabundle,src=/chemin/ca.pem .`.
+Le secret JWT par défaut est une valeur de **démonstration** : définir `SMARTHEALTH_JWT_SECRET` hors démo.
+
+## Lancer sans Docker
 
 ```bash
 pip install -r requirements.txt

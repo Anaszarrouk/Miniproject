@@ -6,9 +6,9 @@ Projet du module **Architectures Modernes : des fondations aux tendances** : con
 
 | Livrable | Fichier |
 |---|---|
-| Rapport (DOCX / PDF, 18 pages, captures incluses) | [`deliverables/Rapport_SmartHealth2026.pdf`](deliverables/Rapport_SmartHealth2026.pdf) · [`.docx`](deliverables/Rapport_SmartHealth2026.docx) |
+| Rapport PDF (8 pages avec page de garde, captures incluses) | [`deliverables/Rapport_SmartHealth2026.pdf`](deliverables/Rapport_SmartHealth2026.pdf) |
 | Présentation (20 diapositives) | [`deliverables/Presentation_SmartHealth2026.pptx`](deliverables/Presentation_SmartHealth2026.pptx) · [`.pdf`](deliverables/Presentation_SmartHealth2026.pdf) |
-| Source du rapport | [`docs/rapport/RAPPORT.md`](docs/rapport/RAPPORT.md) |
+| Source du rapport · version détaillée | [`RAPPORT.md`](docs/rapport/RAPPORT.md) · [`RAPPORT_complet.md`](docs/rapport/RAPPORT_complet.md) (le `.docx` du dossier correspond à la version détaillée) |
 | Schémas, captures, graphiques | [`docs/images/`](docs/images) |
 | Données de mesure | [`docs/data/`](docs/data) |
 

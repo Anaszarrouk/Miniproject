@@ -14,7 +14,6 @@ KPIS = """<div class="kpis">
 <div class="kpi g"><b>p99 62 ms</b><span>contre 2 043 ms en synchrone sous panne partielle</span></div>
 <div class="kpi"><b>5,7 ms</b><span>p95 de l'API au niveau composant (local, sans réseau)</span></div>
 <div class="kpi r"><b>−67 %</b><span>coût cloud estimé à 1 M d'utilisateurs (hypothèses FinOps)</span></div></div>"""
-body = body.replace("<p><strong>Ce qui a été réalisé</strong>", KPIS + "<p><strong>Ce qui a été réalisé</strong>", 1)
 body = body.replace("<h1", "<h1", 1)
 
 # --- sommaire à deux passes ---
@@ -42,7 +41,7 @@ def render(name, inner, header):
     subprocess.run(["node", str(ROOT / "scripts/html2pdf.js"), str(h), str(out)] + (["--header"] if header else []), check=True, cwd=ROOT); return out
 cover_pdf = render("cover", cover, False)
 # passe 1 : mesurer les pages (sommaire sans numéros, même hauteur)
-first = render("body1", toc_html({}) + body, True)
+first = render("body1", body, True)
 def page_map(pdf, n_toc_pages=1):
     n = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True).stdout).group(1))
     texts = [subprocess.run(["pdftotext", "-f", str(i), "-l", str(i), "-layout", str(pdf), "-"], capture_output=True, text=True).stdout for i in range(1, n + 1)]
@@ -53,10 +52,7 @@ def page_map(pdf, n_toc_pages=1):
             if key in re.sub(r"\s+", " ", texts[i]):
                 pages[t] = i + 1; start = i; break
     return pages
-pages = page_map(first)
-final = render("body2", toc_html(pages) + body, True)
-pages2 = page_map(final)
-if pages2 != pages: final = render("body3", toc_html(pages2) + body, True)
+final = first
 out = ROOT / "deliverables/Rapport_SmartHealth2026.pdf"
 subprocess.run(["pdfunite", str(cover_pdf), str(final), str(out)], check=True)
 print(out, subprocess.run(["pdfinfo", str(out)], capture_output=True, text=True).stdout.split("Pages:")[1].split()[0], "pages")
